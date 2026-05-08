@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NEPs SERVICE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --crimson:#9B1B30;
+    --crimson-light:#C41E3A;
+    --saffron:#D4820A;
+    --saffron-light:#F0A030;
+    --mountain:#2C4A7C;
+    --snow:#F0EDE8;
+    --forest:#2D5A3D;
+    --prayer-blue:#3A7BD5;
+    --prayer-green:#2E8B57;
+    --prayer-yellow:#DAA520;
+    --prayer-white:#E8E4DC;
+    --prayer-red:#C41E3A;
+    --bg:#07080A;
+    --bg2:#0C0D10;
+    --glass:rgba(255,255,255,0.04);
+    --glass-border:rgba(180,60,40,0.2);
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:#fff;font-family:'Inter',sans-serif;overflow-x:hidden}
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-track{background:#000}
+  ::-webkit-scrollbar-thumb{background:var(--crimson)}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;width:100%;z-index:100;padding:18px 60px;display:flex;justify-content:space-between;align-items:center;background:rgba(7,8,10,0.75);backdrop-filter:blur(20px);border-bottom:1px solid rgba(155,27,48,0.18)}
+  .logo-wrap{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .logo-svg{width:46px;height:46px;flex-shrink:0}
+  .logo-text{display:flex;flex-direction:column;line-height:1.1}
+  .logo-neps{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;letter-spacing:0.18em;background:linear-gradient(135deg,var(--crimson-light),var(--saffron),var(--snow));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .logo-service{font-size:0.52rem;letter-spacing:0.45em;color:rgba(240,237,232,0.45);text-transform:uppercase;font-weight:300}
+  .nav-links{display:flex;gap:38px;list-style:none}
+  .nav-links a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.7rem;font-weight:300;letter-spacing:0.18em;text-transform:uppercase;transition:color 0.3s}
+  .nav-links a:hover{color:var(--saffron-light)}
+  .nav-cta{border:1px solid var(--crimson);color:var(--snow);padding:9px 24px;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer;background:transparent;transition:all 0.3s;font-family:'Inter',sans-serif}
+  .nav-cta:hover{background:var(--crimson);color:#fff}
+
+  /* HERO */
+  #hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #canvas3d{position:absolute;inset:0;z-index:0}
+  /* BIG FLOATING BACKGROUND LOGO */
+  .bg-logo-float{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;opacity:0.07;pointer-events:none;width:min(580px,80vw);animation:floatBg 8s ease-in-out infinite}
+  @keyframes floatBg{0%,100%{transform:translate(-50%,-50%) translateY(0px)}50%{transform:translate(-50%,-50%) translateY(-18px)}}
+  .hero-content{position:relative;z-index:2;text-align:center;max-width:900px;padding:0 20px}
+  .hero-eyebrow{font-size:0.68rem;letter-spacing:0.4em;text-transform:uppercase;color:var(--saffron-light);margin-bottom:22px;font-weight:300;opacity:0;animation:fadeUp 1s 0.3s forwards}
+  .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3.2rem,6.5vw,6.5rem);font-weight:300;line-height:1.05;margin-bottom:28px;opacity:0;animation:fadeUp 1s 0.5s forwards}
+  .hero-title .t-red{background:linear-gradient(135deg,var(--crimson-light),var(--saffron-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero-sub{font-size:0.85rem;font-weight:200;color:rgba(255,255,255,0.42);letter-spacing:0.12em;max-width:500px;margin:0 auto 44px;line-height:1.9;opacity:0;animation:fadeUp 1s 0.7s forwards}
+  .hero-btns{display:flex;gap:16px;justify-content:center;opacity:0;animation:fadeUp 1s 0.9s forwards}
+  .btn-primary{background:linear-gradient(135deg,var(--crimson),var(--crimson-light));color:#fff;padding:14px 38px;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all 0.3s;clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(155,27,48,0.4)}
+  .btn-outline{background:transparent;color:var(--snow);padding:14px 38px;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;border:1px solid rgba(240,237,232,0.2);cursor:pointer;font-family:'Inter',sans-serif;font-weight:300;transition:all 0.3s}
+  .btn-outline:hover{border-color:var(--saffron);color:var(--saffron-light);transform:translateY(-2px)}
+  .scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s 1.4s forwards}
+  .scroll-hint span{font-size:0.6rem;letter-spacing:0.3em;color:rgba(255,255,255,0.28);text-transform:uppercase}
+  .scroll-line{width:1px;height:50px;background:linear-gradient(var(--saffron),transparent);animation:scrollPulse 2s infinite}
+
+  /* PRAYER FLAG BAR */
+  .prayer-bar{display:flex;height:5px;width:100%}
+  .prayer-bar div{flex:1}
+
+  /* STATS */
+  .stats-bar{background:rgba(155,27,48,0.05);border-top:1px solid rgba(155,27,48,0.15);border-bottom:1px solid rgba(155,27,48,0.15);padding:26px 60px;display:flex;justify-content:space-around;align-items:center}
+  .stat-item{text-align:center}
+  .stat-num{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;background:linear-gradient(135deg,var(--crimson-light),var(--saffron-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .stat-label{font-size:0.62rem;letter-spacing:0.25em;color:rgba(255,255,255,0.32);text-transform:uppercase;margin-top:4px}
+
+  /* SECTIONS */
+  section{padding:110px 60px}
+  .section-tag{font-size:0.62rem;letter-spacing:0.4em;color:var(--saffron-light);text-transform:uppercase;margin-bottom:14px;font-weight:300}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4vw,3.8rem);font-weight:300;line-height:1.15;margin-bottom:18px}
+  .section-sub{font-size:0.82rem;color:rgba(255,255,255,0.36);letter-spacing:0.08em;line-height:1.9;max-width:500px}
+
+  /* NEPAL BANNER */
+  #nepal-banner{background:var(--bg2);padding:60px;position:relative;overflow:hidden}
+  #nepal-banner::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--prayer-blue),var(--prayer-white),var(--prayer-red),var(--prayer-green),var(--prayer-yellow),var(--prayer-blue))}
+  .nepal-inner{display:flex;align-items:center;gap:70px}
+  .nepal-mountains{flex-shrink:0}
+  .nepal-text .section-tag{margin-bottom:10px}
+  .nepal-text h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:300;margin-bottom:16px}
+  .nepal-text h2 span{color:var(--crimson-light)}
+  .nepal-text p{font-size:0.82rem;color:rgba(255,255,255,0.38);line-height:2;max-width:520px;margin-bottom:28px}
+  .nepal-badges{display:flex;gap:14px;flex-wrap:wrap}
+  .badge{border:1px solid rgba(155,27,48,0.3);padding:6px 16px;font-size:0.62rem;letter-spacing:0.2em;color:rgba(240,237,232,0.55);text-transform:uppercase}
+
+  /* CATEGORIES */
+  #categories{background:var(--bg)}
+  .cat-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .cat-card{position:relative;background:var(--glass);border:1px solid var(--glass-border);padding:42px 28px;cursor:pointer;transition:all 0.4s;overflow:hidden;transform-style:preserve-3d}
+  .cat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(155,27,48,0.08),transparent);opacity:0;transition:opacity 0.4s}
+  .cat-card:hover{border-color:rgba(196,30,58,0.5);transform:translateY(-8px);box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(155,27,48,0.15)}
+  .cat-card:hover::before{opacity:1}
+  .cat-icon{font-size:2.2rem;margin-bottom:24px;display:block}
+  .cat-name{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:400;margin-bottom:10px}
+  .cat-desc{font-size:0.72rem;color:rgba(255,255,255,0.35);line-height:1.8;letter-spacing:0.05em}
+  .cat-arrow{position:absolute;bottom:28px;right:28px;color:var(--saffron-light);font-size:1.1rem;opacity:0;transform:translateX(-8px);transition:all 0.3s}
+  .cat-card:hover .cat-arrow{opacity:1;transform:translateX(0)}
+  .cat-count{display:inline-block;font-size:0.6rem;letter-spacing:0.2em;color:var(--crimson-light);border:1px solid rgba(155,27,48,0.3);padding:3px 10px;margin-bottom:16px;text-transform:uppercase}
+  .coming-soon-overlay{position:absolute;inset:0;background:rgba(7,8,10,0.75);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+  .coming-soon-tag{border:1px solid rgba(240,163,0,0.4);padding:8px 20px;font-size:0.65rem;letter-spacing:0.28em;color:var(--saffron-light);text-transform:uppercase}
+
+  /* PHILOSOPHY */
+  #philosophy{background:var(--bg2);text-align:center;position:relative;overflow:hidden}
+  #philosophy::after{content:'🏔';position:absolute;font-size:18rem;bottom:-60px;right:-40px;opacity:0.03;pointer-events:none}
+  .phil-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,3vw,2.8rem);font-weight:300;line-height:1.5;max-width:800px;margin:0 auto 50px;color:rgba(255,255,255,0.85)}
+  .phil-quote em{color:var(--saffron-light);font-style:normal}
+  .phil-pillars{display:flex;justify-content:center;gap:60px;margin-top:60px;flex-wrap:wrap}
+  .pillar{text-align:center;max-width:200px}
+  .pillar-icon{width:52px;height:52px;border:1px solid rgba(155,27,48,0.35);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:1.3rem}
+  .pillar-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;margin-bottom:8px;color:var(--snow)}
+  .pillar-text{font-size:0.7rem;color:rgba(255,255,255,0.32);line-height:1.8;letter-spacing:0.05em}
+
+  /* CTA */
+  #cta{background:var(--bg);text-align:center;padding:100px 60px;position:relative;overflow:hidden}
+  #cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(155,27,48,0.06),transparent 70%);pointer-events:none}
+  .cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;margin-bottom:16px}
+  .cta-sub{font-size:0.82rem;color:rgba(255,255,255,0.35);letter-spacing:0.1em;margin-bottom:48px}
+  .email-form{display:flex;gap:0;max-width:500px;margin:0 auto}
+  .email-form input{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(155,27,48,0.25);border-right:none;padding:14px 22px;color:#fff;font-size:0.8rem;font-family:'Inter',sans-serif;outline:none;letter-spacing:0.08em}
+  .email-form input::placeholder{color:rgba(255,255,255,0.2)}
+  .email-form button{background:var(--crimson);color:#fff;border:none;padding:14px 28px;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all 0.3s;white-space:nowrap}
+  .email-form button:hover{background:var(--crimson-light)}
+
+  /* FOOTER */
+  footer{background:#050507;border-top:1px solid rgba(155,27,48,0.1);padding:44px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+  .foot-brand{display:flex;align-items:center;gap:10px}
+  .foot-links{display:flex;gap:32px}
+  .foot-links a{color:rgba(255,255,255,0.25);text-decoration:none;font-size:0.67rem;letter-spacing:0.15em;text-transform:uppercase;transition:color 0.3s}
+  .foot-links a:hover{color:var(--saffron-light)}
+  .foot-copy{font-size:0.62rem;color:rgba(255,255,255,0.15);letter-spacing:0.1em}
+  .foot-nepal{font-size:0.62rem;color:rgba(155,27,48,0.5);letter-spacing:0.15em}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:0.2}}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s,transform 0.8s}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  @media(max-width:768px){
+    nav{padding:16px 24px}
+    .nav-links{display:none}
+    section{padding:70px 24px}
+    .cat-grid{grid-template-columns:1fr 1fr}
+    .nepal-inner{flex-direction:column;gap:30px}
+    .stats-bar{padding:20px 16px;gap:10px;flex-wrap:wrap}
+    footer{padding:30px 24px;flex-direction:column;text-align:center}
+    .foot-links{flex-wrap:wrap;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- PRAYER FLAG BAR -->
+<div class="prayer-bar">
+  <div style="background:#3A7BD5"></div>
+  <div style="background:#E8E4DC"></div>
+  <div style="background:#C41E3A"></div>
+  <div style="background:#2E8B57"></div>
+  <div style="background:#DAA520"></div>
+  <div style="background:#3A7BD5"></div>
+  <div style="background:#E8E4DC"></div>
+  <div style="background:#C41E3A"></div>
+  <div style="background:#2E8B57"></div>
+  <div style="background:#DAA520"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Mountain silhouette -->
+      <defs>
+        <linearGradient id="lgCrimson" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#C41E3A"/>
+          <stop offset="100%" stop-color="#D4820A"/>
+        </linearGradient>
+        <linearGradient id="lgSnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F0EDE8"/>
+          <stop offset="100%" stop-color="#C8B89A"/>
+        </linearGradient>
+      </defs>
+      <!-- Outer circle border (Nepal flag blue) -->
+      <circle cx="23" cy="23" r="21.5" stroke="#2C4A7C" stroke-width="1" fill="none" opacity="0.6"/>
+      <!-- Mountains -->
+      <polygon points="23,7 32,28 14,28" fill="url(#lgCrimson)" opacity="0.9"/>
+      <polygon points="14,15 22,28 6,28" fill="#9B1B30" opacity="0.85"/>
+      <polygon points="32,17 42,28 22,28" fill="#7A1525" opacity="0.75"/>
+      <!-- Snow caps -->
+      <polygon points="23,7 26.5,14.5 19.5,14.5" fill="url(#lgSnow)" opacity="0.95"/>
+      <polygon points="14,15 16.5,20 11.5,20" fill="url(#lgSnow)" opacity="0.8"/>
+      <polygon points="32,17 34.5,21.5 29.5,21.5" fill="url(#lgSnow)" opacity="0.75"/>
+      <!-- Ground line -->
+      <line x1="4" y1="28" x2="42" y2="28" stroke="#2C4A7C" stroke-width="0.8" opacity="0.5"/>
+      <!-- Prayer flags string -->
+      <path d="M 6 22 Q 14 19 23 21 Q 32 23 40 20" stroke="#DAA520" stroke-width="0.8" fill="none" opacity="0.7"/>
+      <!-- Flag triangles -->
+      <polygon points="8,22 11,22 9.5,25" fill="#3A7BD5" opacity="0.8"/>
+      <polygon points="14,20 17,20 15.5,23" fill="#E8E4DC" opacity="0.8"/>
+      <polygon points="20,21 23,21 21.5,24" fill="#C41E3A" opacity="0.8"/>
+      <polygon points="26,22 29,22 27.5,25" fill="#2E8B57" opacity="0.8"/>
+      <polygon points="32,21 35,21 33.5,24" fill="#DAA520" opacity="0.8"/>
+      <!-- Stars / sky dots -->
+      <circle cx="10" cy="11" r="0.7" fill="#F0EDE8" opacity="0.6"/>
+      <circle cx="36" cy="12" r="0.5" fill="#F0EDE8" opacity="0.5"/>
+      <circle cx="23" cy="4" r="0.8" fill="#DAA520" opacity="0.7"/>
+    </svg>
+    <div class="logo-text">
+      <span class="logo-neps">NEPs</span>
+      <span class="logo-service">Service</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#categories">Collections</a></li>
+    <li><a href="#nepal-banner">Our Story</a></li>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Explore</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas3d"></canvas>
+
+  <!-- BIG FLOATING BACKGROUND LOGO -->
+  <div class="bg-logo-float">
+    <svg viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <defs>
+        <linearGradient id="bgCrimson" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#C41E3A"/>
+          <stop offset="100%" stop-color="#D4820A"/>
+        </linearGradient>
+      </defs>
+      <!-- Big mountains -->
+      <polygon points="250,40 380,290 120,290" fill="url(#bgCrimson)"/>
+      <polygon points="110,130 210,290 10,290" fill="#9B1B30"/>
+      <polygon points="390,150 500,290 280,290" fill="#7A1525"/>
+      <!-- Snow -->
+      <polygon points="250,40 278,110 222,110" fill="#F0EDE8" opacity="0.9"/>
+      <polygon points="110,130 130,180 90,180" fill="#F0EDE8" opacity="0.8"/>
+      <polygon points="390,150 410,195 370,195" fill="#F0EDE8" opacity="0.75"/>
+      <!-- Prayer flags -->
+      <path d="M 40 200 Q 125 175 250 195 Q 375 215 460 185" stroke="#DAA520" stroke-width="3" fill="none" opacity="0.8"/>
+      <polygon points="58,200 80,200 69,228" fill="#3A7BD5" opacity="0.9"/>
+      <polygon points="115,179 137,179 126,207" fill="#E8E4DC" opacity="0.9"/>
+      <polygon points="182,188 204,188 193,216" fill="#C41E3A" opacity="0.9"/>
+      <polygon points="248,196 270,196 259,224" fill="#2E8B57" opacity="0.9"/>
+      <polygon points="316,204 338,204 327,232" fill="#DAA520" opacity="0.9"/>
+      <polygon points="383,190 405,190 394,218" fill="#3A7BD5" opacity="0.9"/>
+      <!-- Horizontal line -->
+      <line x1="0" y1="290" x2="500" y2="290" stroke="#2C4A7C" stroke-width="2" opacity="0.6"/>
+      <!-- Text -->
+      <text x="250" y="360" text-anchor="middle" font-family="serif" font-size="72" font-weight="700" letter-spacing="20" fill="url(#bgCrimson)">NEPs</text>
+      <text x="250" y="400" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="300" letter-spacing="16" fill="#F0EDE8" opacity="0.7">SERVICE</text>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">🏔 Born in the Himalayas · Built for the World</p>
+    <h1 class="hero-title">Where Nepal's<br/><span class="t-red">Spirit Meets</span><br/>World-Class Service</h1>
+    <p class="hero-sub">Rooted in Nepal's breathtaking heritage — delivering premium goods and services crafted with Himalayan dedication and care.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Explore Collections</button>
+      <button class="btn-outline" onclick="document.getElementById('nepal-banner').scrollIntoView({behavior:'smooth'})">Our Story</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- PRAYER FLAG DIVIDER -->
+<div class="prayer-bar">
+  <div style="background:#DAA520"></div>
+  <div style="background:#2E8B57"></div>
+  <div style="background:#C41E3A"></div>
+  <div style="background:#E8E4DC"></div>
+  <div style="background:#3A7BD5"></div>
+  <div style="background:#DAA520"></div>
+  <div style="background:#2E8B57"></div>
+  <div style="background:#C41E3A"></div>
+  <div style="background:#E8E4DC"></div>
+  <div style="background:#3A7BD5"></div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+  <div class="stat-item"><div class="stat-num">नमस्ते</div><div class="stat-label">Welcome</div></div>
+  <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Nepali Pride</div></div>
+  <div class="stat-item"><div class="stat-num">8848m</div><div class="stat-label">Highest Standards</div></div>
+  <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Dedication</div></div>
+</div>
+
+<!-- NEPAL STORY BANNER -->
+<section id="nepal-banner">
+  <div class="nepal-inner">
+    <div class="nepal-mountains">
+      <svg width="260" height="220" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a2540"/>
+            <stop offset="100%" stop-color="#0C0D10"/>
+          </linearGradient>
+          <linearGradient id="mtMain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C41E3A"/>
+            <stop offset="60%" stop-color="#7A1525"/>
+          </linearGradient>
+          <linearGradient id="mtLeft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9B1B30"/>
+            <stop offset="100%" stop-color="#5A0F1F"/>
+          </linearGradient>
+          <linearGradient id="mtRight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7A1525"/>
+            <stop offset="100%" stop-color="#4A0A18"/>
+          </linearGradient>
+        </defs>
+        <rect width="260" height="220" fill="url(#skyGrad)" rx="4"/>
+        <!-- Stars -->
+        <circle cx="30" cy="20" r="1" fill="white" opacity="0.7"/>
+        <circle cx="80" cy="12" r="0.8" fill="white" opacity="0.5"/>
+        <circle cx="130" cy="8" r="1.2" fill="#DAA520" opacity="0.9"/>
+        <circle cx="180" cy="15" r="0.8" fill="white" opacity="0.6"/>
+        <circle cx="220" cy="22" r="1" fill="white" opacity="0.5"/>
+        <circle cx="50" cy="35" r="0.6" fill="white" opacity="0.4"/>
+        <circle cx="200" cy="38" r="0.7" fill="white" opacity="0.4"/>
+        <!-- Far mountains (blue haze) -->
+        <polygon points="0,120 40,80 80,110 130,70 180,100 220,65 260,90 260,160 0,160" fill="#2C4A7C" opacity="0.35"/>
+        <!-- Mid mountains -->
+        <polygon points="0,140 50,95 100,120 150,85 200,110 260,75 260,170 0,170" fill="#3D1010" opacity="0.6"/>
+        <!-- Main mountain -->
+        <polygon points="130,18 195,140 65,140" fill="url(#mtMain)"/>
+        <!-- Left mountain -->
+        <polygon points="40,55 100,140 0,140" fill="url(#mtLeft)"/>
+        <!-- Right mountain -->
+        <polygon points="220,65 280,140 155,140" fill="url(#mtRight)"/>
+        <!-- Snow caps -->
+        <polygon points="130,18 148,60 112,60" fill="#F0EDE8" opacity="0.95"/>
+        <polygon points="40,55 52,88 28,88" fill="#E8E4DC" opacity="0.88"/>
+        <polygon points="220,65 232,97 208,97" fill="#E8E4DC" opacity="0.82"/>
+        <!-- Subtle shadow lines on main mountain -->
+        <line x1="130" y1="18" x2="150" y2="140" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+        <!-- Ground/valley -->
+        <rect x="0" y="140" width="260" height="80" fill="#0a0404"/>
+        <!-- Terai trees suggestion -->
+        <rect x="5" y="132" width="4" height="12" fill="#1a3a1a" rx="1"/>
+        <rect x="18" y="128" width="5" height="16" fill="#1a3a1a" rx="1"/>
+        <rect x="234" y="130" width="4" height="14" fill="#1a3a1a" rx="1"/>
+        <rect x="248" y="134" width="5" height="10" fill="#1a3a1a" rx="1"/>
+        <!-- Prayer flags string -->
+        <path d="M 20 90 Q 65 78 130 88 Q 195 98 240 82" stroke="#DAA520" stroke-width="1.5" fill="none" opacity="0.85"/>
+        <!-- Prayer flag triangles -->
+        <polygon points="28,90 38,90 33,102" fill="#3A7BD5" opacity="0.95"/>
+        <polygon points="58,82 68,82 63,94" fill="#E8E4DC" opacity="0.9"/>
+        <polygon points="90,86 100,86 95,98" fill="#C41E3A" opacity="0.95"/>
+        <polygon points="122,88 132,88 127,100" fill="#2E8B57" opacity="0.9"/>
+        <polygon points="154,92 164,92 159,104" fill="#DAA520" opacity="0.9"/>
+        <polygon points="186,88 196,88 191,100" fill="#3A7BD5" opacity="0.9"/>
+        <polygon points="218,83 228,83 223,95" fill="#C41E3A" opacity="0.85"/>
+        <!-- Reflection in river -->
+        <rect x="0" y="155" width="260" height="65" fill="rgba(44,74,124,0.08)"/>
+        <path d="M0 162 Q65 158 130 163 Q195 168 260 162" stroke="rgba(44,74,124,0.3)" stroke-width="0.8" fill="none"/>
+        <path d="M0 170 Q65 166 130 171 Q195 176 260 170" stroke="rgba(44,74,124,0.2)" stroke-width="0.6" fill="none"/>
+        <!-- Rhododendron hints (red dots at base) -->
+        <circle cx="35" cy="148" r="3" fill="#C41E3A" opacity="0.6"/>
+        <circle cx="45" cy="145" r="2.5" fill="#9B1B30" opacity="0.5"/>
+        <circle cx="210" cy="147" r="3" fill="#C41E3A" opacity="0.55"/>
+        <circle cx="220" cy="144" r="2.5" fill="#9B1B30" opacity="0.5"/>
+        <!-- NEPs Service label -->
+        <text x="130" y="195" text-anchor="middle" font-family="serif" font-size="14" font-weight="700" letter-spacing="4" fill="#C41E3A" opacity="0.9">NEPs SERVICE</text>
+        <text x="130" y="210" text-anchor="middle" font-family="sans-serif" font-size="7" font-weight="300" letter-spacing="5" fill="#F0EDE8" opacity="0.45">NEPAL · HIMALAYAN ROOTS</text>
+      </svg>
+    </div>
+    <div class="nepal-text reveal">
+      <p class="section-tag">🏔 Our Roots</p>
+      <h2 class="section-title">Inspired by<br/><span>Nepal's Majesty</span></h2>
+      <p>From the snow-kissed peaks of the Himalayas to the lush valleys of the Terai — NEPs Service carries the spirit of Nepal into every product and service we offer. We are rooted in Nepali values: resilience, warmth, and an unwavering commitment to excellence.</p>
+      <div class="nepal-badges">
+        <span class="badge">🏔 Himalayan Roots</span>
+        <span class="badge">🙏 Nepali Values</span>
+        <span class="badge">🌸 Rhododendron Pride</span>
+        <span class="badge">🏳️ Prayer Flag Spirit</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="cat-header reveal">
+    <div>
+      <p class="section-tag">Collections</p>
+      <h2 class="section-title">Products &<br/>Services</h2>
+    </div>
+    <p class="section-sub">Our categories are being carefully curated. Stay tuned as we bring the best of Nepal and the world to your doorstep.</p>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card reveal" style="transition-delay:0.1s">
+      <span class="cat-count">Coming Soon</span>
+      <span class="cat-icon">📦</span>
+      <h3 class="cat-name">Category One</h3>
+      <p class="cat-desc">Premium products sourced with the highest Nepali standards of quality and care.</p>
+      <div class="coming-soon-overlay"><span class="coming-soon-tag">Launching Soon</span></div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.2s">
+      <span class="cat-count">Coming Soon</span>
+      <span class="cat-icon">🎁</span>
+      <h3 class="cat-name">Category Two</h3>
+      <p class="cat-desc">Exclusive goods handpicked to reflect excellence and Himalayan authenticity.</p>
+      <div class="coming-soon-overlay"><span class="coming-soon-tag">Launching Soon</span></div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.3s">
+      <span class="cat-count">Coming Soon</span>
+      <span class="cat-icon">🛍️</span>
+      <h3 class="cat-name">Category Three</h3>
+      <p class="cat-desc">Curated selections that blend Nepali heritage with modern global demand.</p>
+      <div class="coming-soon-overlay"><span class="coming-soon-tag">Launching Soon</span></div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.4s">
+      <span class="cat-count">Coming Soon</span>
+      <span class="cat-icon">✨</span>
+      <h3 class="cat-name">Category Four</h3>
+      <p class="cat-desc">Rare and exceptional — products that carry the soul of Nepal within them.</p>
+      <div class="coming-soon-overlay"><span class="coming-soon-tag">Launching Soon</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <p class="section-tag reveal" style="text-align:center">Our Promise</p>
+  <p class="phil-quote reveal">"From the roof of the world,<br/>we bring you <em>quality without compromise</em>,<br/>service with <em>Nepali soul.</em>"</p>
+  <div class="phil-pillars reveal">
+    <div class="pillar">
+      <div class="pillar-icon">🏔</div>
+      <h4 class="pillar-name">Himalayan Quality</h4>
+      <p class="pillar-text">Standards as high as our mountains — uncompromising in every detail.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🙏</div>
+      <h4 class="pillar-name">Nepali Warmth</h4>
+      <p class="pillar-text">Every customer treated with the famous hospitality of Nepal.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🌸</div>
+      <h4 class="pillar-name">Genuine Roots</h4>
+      <p class="pillar-text">Proudly Nepali — authenticity at the heart of all we do.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <p class="section-tag reveal">Stay Connected</p>
+  <h2 class="cta-title reveal">Be the First<br/>to Know</h2>
+  <p class="cta-sub reveal">Join our list for early access to collections, launches & Nepali stories.</p>
+  <div class="email-form reveal">
+    <input type="email" placeholder="Your email address"/>
+    <button>Join Us</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">
+    <svg width="32" height="32" viewBox="0 0 46 46" fill="none">
+      <circle cx="23" cy="23" r="21.5" stroke="#2C4A7C" stroke-width="1" fill="none" opacity="0.5"/>
+      <polygon points="23,7 32,28 14,28" fill="#C41E3A" opacity="0.85"/>
+      <polygon points="14,15 22,28 6,28" fill="#9B1B30" opacity="0.8"/>
+      <polygon points="32,17 42,28 22,28" fill="#7A1525" opacity="0.7"/>
+      <polygon points="23,7 26.5,14.5 19.5,14.5" fill="#F0EDE8" opacity="0.9"/>
+    </svg>
+    <div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;letter-spacing:0.2em;background:linear-gradient(135deg,#C41E3A,#D4820A,#F0EDE8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">NEPs SERVICE</div>
+      <div class="foot-nepal">नेपाल · Himalayan Roots</div>
+    </div>
+  </div>
+  <div class="foot-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </div>
+  <p class="foot-copy">© 2026 NEPs Service. Made with 🙏 in Nepal.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// THREE.JS — Nepal Sky with mountains & prayer flag particles
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.z = 50;
+
+// Prayer flag colors
+const pColors = [0x3A7BD5,0xE8E4DC,0xC41E3A,0x2E8B57,0xDAA520];
+
+// Particles colored like prayer flags
+const ptGeo = new THREE.BufferGeometry();
+const ptCount = 2000;
+const pos = new Float32Array(ptCount*3);
+const col = new Float32Array(ptCount*3);
+for(let i=0;i<ptCount;i++){
+  pos[i*3]=(Math.random()-0.5)*130;
+  pos[i*3+1]=(Math.random()-0.5)*130;
+  pos[i*3+2]=(Math.random()-0.5)*80;
+  const c = new THREE.Color(pColors[Math.floor(Math.random()*pColors.length)]);
+  col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+}
+ptGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ptGeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+const ptMat = new THREE.PointsMaterial({size:0.28,vertexColors:true,transparent:true,opacity:0.4,sizeAttenuation:true});
+const particles = new THREE.Points(ptGeo,ptMat);
+scene.add(particles);
+
+// Floating geometric outlines — Nepal crimson/saffron
+function makeEdge(geo,color,op=0.22){
+  return new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));
+}
+const shapes=[];
+const geos=[
+  new THREE.OctahedronGeometry(4,0),
+  new THREE.IcosahedronGeometry(3,0),
+  new THREE.TetrahedronGeometry(3.5,0),
+  new THREE.OctahedronGeometry(2.5,0),
+  new THREE.IcosahedronGeometry(2.5,0),
+  new THREE.TetrahedronGeometry(2,0),
+];
+const gcols=[0xC41E3A,0xD4820A,0x9B1B30,0xDAA520,0x3A7BD5,0x2E8B57];
+const gpos=[[-18,8,-10],[16,-6,-8],[-8,-14,-5],[20,12,-15],[-22,-4,-12],[12,18,-10]];
+geos.forEach((g,i)=>{
+  const m=makeEdge(g,gcols[i],0.28);
+  m.position.set(...gpos[i]);
+  m.userData={rx:(Math.random()-0.5)*0.004,ry:(Math.random()-0.5)*0.005,float:Math.random()*Math.PI*2,fs:0.003+Math.random()*0.003};
+  scene.add(m);
+  shapes.push(m);
+});
+
+// Grid
+const grid = new THREE.GridHelper(120,30,0x9B1B30,0x1a0505);
+grid.position.y=-22;
+grid.material.opacity=0.1;
+grid.material.transparent=true;
+scene.add(grid);
+
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=(e.clientX/window.innerWidth-0.5)*2;
+  my=(e.clientY/window.innerHeight-0.5)*2;
+});
+
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);
+  t+=0.01;
+  particles.rotation.y+=0.0006;
+  particles.rotation.x+=0.0002;
+  shapes.forEach(s=>{
+    s.rotation.x+=s.userData.rx;
+    s.rotation.y+=s.userData.ry;
+    s.position.y+=Math.sin(t+s.userData.float)*s.userData.fs;
+  });
+  camera.position.x+=(mx*4-camera.position.x)*0.04;
+  camera.position.y+=(-my*3-camera.position.y)*0.04;
+  camera.lookAt(scene.position);
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// Scroll reveal
+const revEls=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.1});
+revEls.forEach(el=>obs.observe(el));
+
+// Card tilt
+document.querySelectorAll('.cat-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5;
+    const y=(e.clientY-r.top)/r.height-0.5;
+    card.style.transform=`translateY(-8px) rotateY(${x*10}deg) rotateX(${-y*8}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';});
+});
+</script>
+</body>
+</html>
